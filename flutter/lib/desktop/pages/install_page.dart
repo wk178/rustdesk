@@ -83,7 +83,7 @@ class _InstallPageBodyState extends State<_InstallPageBody>
     controller = TextEditingController(text: bind.installInstallPath());
     final installOptions = jsonDecode(bind.installInstallOptions());
     startmenu.value = installOptions['STARTMENUSHORTCUTS'] == '1';
-    desktopicon.value = installOptions['DESKTOPSHORTCUTS'] == '1';
+    desktopicon.value = installOptions['DESKTOPSHORTCUTS'] != '0';
     printer.value = installOptions['PRINTER'] == '1';
   }
 

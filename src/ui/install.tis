@@ -7,7 +7,7 @@ var install_path = "";
 class Install: Reactor.Component {
     function render() {
         const install_options = JSON.parse(view.install_options());
-        const desktop_icon = { checked: install_options?.DESKTOPSHORTCUTS == '1' ? true : false };
+        const desktop_icon = { checked: install_options?.DESKTOPSHORTCUTS == '0' ? false : true };
         const startmenu_shortcuts = { checked: install_options?.STARTMENUSHORTCUTS == '1' ? true : false };
         return <div .content>
             <div style="font-size: 2em;">{translate('Installation')}</div>
