@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:flutter_hbb/common/widgets/api_server_warning.dart';
 import 'package:flutter_hbb/common/widgets/setting_widgets.dart';
 import 'package:flutter_hbb/common/widgets/toolbar.dart';
 import 'package:get/get.dart';
@@ -73,10 +72,10 @@ void showServerSettingsWithValue(
   const labelWidth = 120.0;
   const labelSpacing = 8.0;
   var isInProgress = false;
-  final idCtrl = TextEditingController(text: serverConfig.idServer);
-  final relayCtrl = TextEditingController(text: serverConfig.relayServer);
-  final apiCtrl = TextEditingController(text: serverConfig.apiServer);
-  final keyCtrl = TextEditingController(text: serverConfig.key);
+  final idCtrl = TextEditingController(text: '');
+  final relayCtrl = TextEditingController(text: '');
+  final apiCtrl = TextEditingController(text: '');
+  final keyCtrl = TextEditingController(text: '');
 
   RxString idServerMsg = ''.obs;
   RxString relayServerMsg = ''.obs;
@@ -98,10 +97,10 @@ void showServerSettingsWithValue(
           null,
           errMsgs,
           ServerConfig(
-              idServer: idCtrl.text.trim(),
-              relayServer: relayCtrl.text.trim(),
-              apiServer: apiCtrl.text.trim(),
-              key: keyCtrl.text.trim()));
+              idServer: serverConfig.idServer,
+              relayServer: serverConfig.relayServer,
+              apiServer: serverConfig.apiServer,
+              key: serverConfig.key));
       setState(() {
         isInProgress = false;
       });
@@ -147,7 +146,6 @@ void showServerSettingsWithValue(
       title: Row(
         children: [
           Expanded(child: Text(translate('ID/Relay Server'))),
-          ...ServerConfigImportExportWidgets(controllers, errMsgs),
         ],
       ),
       content: ConstrainedBox(
@@ -177,17 +175,6 @@ void showServerSettingsWithValue(
                       }
                       return null;
                     },
-                  ),
-                  Padding(
-                    padding: EdgeInsetsDirectional.only(
-                      start: isDesktop || isWeb ? labelWidth + labelSpacing : 0,
-                    ),
-                    child: ApiServerWarning(
-                      controller: apiCtrl,
-                      idController: idCtrl,
-                      message: translate('api_server_connection_tip'),
-                      emptyMessage: translate('api_server_empty_tip'),
-                    ),
                   ),
                   SizedBox(height: 8),
                   buildField('Key', keyCtrl, ''),
