@@ -231,6 +231,7 @@ TextFormField serverSettingsTextFormField({
   EdgeInsetsGeometry? contentPadding,
 }) {
   return TextFormField(
+    enabled: false,
     controller: controller,
     decoration: InputDecoration(
       labelText: showLabelText ? label : null,

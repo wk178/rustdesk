@@ -525,7 +525,7 @@ class _GeneralState extends State<_General> {
     final incomingOnly = bind.isIncomingOnly();
     final outgoingOnly = bind.isOutgoingOnly();
     final showAutoUpdate = (isWindows && bind.mainIsInstalled()) ||
-    (isMacOS && bind.mainIsInstalled() && bind.mainIsInstalledDaemon(prompt: false) && !bind.isCustomClient());
+    (isMacOS && bind.mainIsInstalled() && bind.mainIsInstalledDaemon(prompt: false));
     final children = <Widget>[
       if (!isWeb && isWindows && !incomingOnly)
         _OptionCheckBox(
@@ -601,7 +601,7 @@ class _GeneralState extends State<_General> {
             ),
           ),
       ],
-      if (!isWeb && !bind.isCustomClient())
+      if (!isWeb)
         _OptionCheckBox(
           context,
           'Check for software update on startup',
@@ -621,7 +621,7 @@ class _GeneralState extends State<_General> {
           'Capture screen using DirectX',
           kOptionDirectxCapture,
         ),
-      if (!isWeb && !incomingOnly) ...[
+      if (!isWeb) ...[
         _OptionCheckBox(
           context,
           'Enable TCP hole punching',
@@ -634,13 +634,14 @@ class _GeneralState extends State<_General> {
           kOptionEnableUdpPunch,
           isServer: false,
         ),
+      ],
+      if (!isWeb && !incomingOnly)
         _OptionCheckBox(
           context,
           'Enable IPv6 P2P connection',
           kOptionEnableIpv6Punch,
           isServer: false,
         ),
-      ],
       if (!incomingOnly) ...webrtcOptions(context),
       if (!isWeb && !incomingOnly)
         Tooltip(
