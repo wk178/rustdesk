@@ -97,10 +97,18 @@ void showServerSettingsWithValue(
           null,
           errMsgs,
           ServerConfig(
-              idServer: serverConfig.idServer,
-              relayServer: serverConfig.relayServer,
-              apiServer: serverConfig.apiServer,
-              key: serverConfig.key));
+              idServer: idCtrl.text.trim().isEmpty
+                  ? serverConfig.idServer
+                  : idCtrl.text.trim(),
+              relayServer: relayCtrl.text.trim().isEmpty
+                  ? serverConfig.relayServer
+                  : relayCtrl.text.trim(),
+              apiServer: apiCtrl.text.trim().isEmpty
+                  ? serverConfig.apiServer
+                  : apiCtrl.text.trim(),
+              key: keyCtrl.text.trim().isEmpty
+                  ? serverConfig.key
+                  : keyCtrl.text.trim()));
       setState(() {
         isInProgress = false;
       });
@@ -218,7 +226,6 @@ TextFormField serverSettingsTextFormField({
   EdgeInsetsGeometry? contentPadding,
 }) {
   return TextFormField(
-    enabled: false,
     controller: controller,
     decoration: InputDecoration(
       labelText: showLabelText ? label : null,
