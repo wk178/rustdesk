@@ -1327,10 +1327,7 @@ class _SafetyState extends State<_Safety> with AutomaticKeepAliveClientMixin {
                     value: value,
                     groupValue: currentValue,
                     label: value,
-                    onChanged: locked ||
-                            value !=
-                                passwordValues[passwordKeys
-                                    .indexOf(kUsePermanentPassword)]
+                    onChanged: locked
                         ? null
                         : ((value) async {
                             callback() async {
