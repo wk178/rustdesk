@@ -90,8 +90,8 @@ class _PeerTabPageState extends State<PeerTabPage>
   }
 
   Future<void> handleTabSelection(int tabIndex) async {
-    // Recent/Favorites/Discovered tabs (0/1/2) are grey-locked.
-    if (tabIndex < 3) return;
+    // Recent/Favorites tabs (0/1) are click-locked; Discovered stays usable.
+    if (tabIndex < 2) return;
     if (tabIndex < entries.length) {
       if (tabIndex != gFFI.peerTabModel.currentTab) {
         gFFI.peerTabModel.setCurrentTabCachedPeers([]);
@@ -146,13 +146,12 @@ class _PeerTabPageState extends State<PeerTabPage>
         scrollDirection: Axis.horizontal,
         physics: NeverScrollableScrollPhysics(),
         children: model.visibleEnabledOrderedIndexs.map((t) {
-          final disabled = t < 3;
+          final disabled = t < 2;
           final selected = !disabled && model.currentTab == t;
           var color = selected
               ? MyTheme.tabbar(context).selectedTextColor
               : MyTheme.tabbar(context).unSelectedTextColor
             ?..withOpacity(0.5);
-          if (disabled) color = Colors.grey.withOpacity(0.35);
           final hover = false.obs;
           final deco = BoxDecoration(
               color: Theme.of(context).colorScheme.background,
@@ -201,10 +200,10 @@ class _PeerTabPageState extends State<PeerTabPage>
         children: [Expanded(child: InkWell())],
       ));
     } else {
-      if (model.currentTab < 3) {
-        // Grey-locked tabs must not remain the current page.
+      if (model.currentTab < 2) {
+        // Click-locked tabs must not remain the current page.
         Future.delayed(Duration.zero, () async {
-          if (model.currentTab < 3) {
+          if (model.currentTab < 2) {
             await handleTabSelection(3);
             await bind.setLocalFlutterOption(
                 k: kOptionPeerTabIndex, v: '3');
