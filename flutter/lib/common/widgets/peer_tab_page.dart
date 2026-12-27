@@ -90,6 +90,8 @@ class _PeerTabPageState extends State<PeerTabPage>
   }
 
   Future<void> handleTabSelection(int tabIndex) async {
+    // Recent/Favorites/Discovered tabs (0/1/2) are grey-locked.
+    if (tabIndex < 3) return;
     if (tabIndex < entries.length) {
       if (tabIndex != gFFI.peerTabModel.currentTab) {
         gFFI.peerTabModel.setCurrentTabCachedPeers([]);
@@ -144,11 +146,13 @@ class _PeerTabPageState extends State<PeerTabPage>
         scrollDirection: Axis.horizontal,
         physics: NeverScrollableScrollPhysics(),
         children: model.visibleEnabledOrderedIndexs.map((t) {
-          final selected = model.currentTab == t;
-          final color = selected
+          final disabled = t < 3;
+          final selected = !disabled && model.currentTab == t;
+          var color = selected
               ? MyTheme.tabbar(context).selectedTextColor
               : MyTheme.tabbar(context).unSelectedTextColor
             ?..withOpacity(0.5);
+          if (disabled) color = Colors.grey.withOpacity(0.35);
           final hover = false.obs;
           final deco = BoxDecoration(
               color: Theme.of(context).colorScheme.background,
@@ -161,26 +165,29 @@ class _PeerTabPageState extends State<PeerTabPage>
           return ReorderableDragStartListener(
               key: ValueKey(t),
               index: counter,
+              enabled: !disabled,
               child: Obx(() => Tooltip(
                     preferBelow: false,
                     message: model.tabTooltip(t),
                     onTriggered: isMobile ? mobileShowTabVisibilityMenu : null,
                     child: InkWell(
                       child: Container(
-                        decoration: (hover.value
+                        decoration: (!disabled && hover.value
                             ? (selected ? decoBorder : deco)
                             : (selected ? decoBorder : null)),
                         child: Icon(model.tabIcon(t), color: color)
                             .paddingSymmetric(horizontal: 4),
                       ).paddingSymmetric(horizontal: 4),
-                      onTap: isOptionFixed(kOptionPeerTabIndex)
+                      onTap: disabled || isOptionFixed(kOptionPeerTabIndex)
                           ? null
                           : () async {
                               await handleTabSelection(t);
                               await bind.setLocalFlutterOption(
                                   k: kOptionPeerTabIndex, v: t.toString());
                             },
-                      onHover: (value) => hover.value = value,
+                      onHover: disabled
+                          ? null
+                          : (value) => hover.value = value,
                     ),
                   )));
         }).toList());
@@ -194,7 +201,18 @@ class _PeerTabPageState extends State<PeerTabPage>
         children: [Expanded(child: InkWell())],
       ));
     } else {
-      if (model.visibleEnabledOrderedIndexs.contains(model.currentTab)) {
+      if (model.currentTab < 3) {
+        // Grey-locked tabs must not remain the current page.
+        Future.delayed(Duration.zero, () async {
+          if (model.currentTab < 3) {
+            await handleTabSelection(3);
+            await bind.setLocalFlutterOption(
+                k: kOptionPeerTabIndex, v: '3');
+          }
+        });
+        child = entries[3].widget;
+      } else if (model.visibleEnabledOrderedIndexs
+          .contains(model.currentTab)) {
         child = entries[model.currentTab].widget;
       } else {
         debugPrint("should not happen! currentTab not in visibleIndexs");
