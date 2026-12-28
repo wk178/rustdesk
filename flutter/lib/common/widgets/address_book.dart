@@ -23,7 +23,11 @@ import '../../common.dart';
 import 'dialog.dart';
 import 'login.dart';
 
-final hideAbTagsPanel = false.obs;
+// Default: hide the address book tags sidebar (my address book /
+// tags / untagged) so peer cards fill the width. The # (Toggle Tags)
+// button shows it again; see _loadLocalOptions/_toggleTags for how
+// the stored choice is read and written.
+final hideAbTagsPanel = true.obs;
 
 class AddressBook extends StatefulWidget {
   final EdgeInsets? menuPadding;

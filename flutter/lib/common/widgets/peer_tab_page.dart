@@ -88,8 +88,11 @@ class _PeerTabPageState extends State<PeerTabPage>
         : uiType == 2
             ? PeerUiType.list
             : PeerUiType.tile;
+    // Tags sidebar hidden by default after install: only an explicit
+    // stored 'N' (written when the user shows it via the # button)
+    // shows it. No stored value, '' from older versions, or 'Y' hide.
     hideAbTagsPanel.value =
-        bind.mainGetLocalOption(key: kOptionHideAbTagsPanel) == 'Y';
+        bind.mainGetLocalOption(key: kOptionHideAbTagsPanel) != 'N';
   }
 
   Future<void> handleTabSelection(int tabIndex) async {
@@ -546,9 +549,12 @@ class _PeerTabPageState extends State<PeerTabPage>
           size: 18,
         ),
         onTap: () async {
+          // Write explicit 'N' for show (not ''), so a manual show
+          // persists across restarts instead of falling back to the
+          // hidden-by-default state above. 'Y' hides.
           await bind.mainSetLocalOption(
               key: kOptionHideAbTagsPanel,
-              value: hideAbTagsPanel.value ? defaultOptionNo : "Y");
+              value: hideAbTagsPanel.value ? "N" : "Y");
           hideAbTagsPanel.value = !hideAbTagsPanel.value;
         });
   }
