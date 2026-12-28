@@ -139,57 +139,46 @@ class _PeerTabPageState extends State<PeerTabPage>
 
   Widget _createSwitchBar(BuildContext context) {
     final model = Provider.of<PeerTabModel>(context);
-    var counter = -1;
-    return ReorderableListView(
-        buildDefaultDragHandles: false,
-        onReorder: model.reorder,
-        scrollDirection: Axis.horizontal,
-        physics: NeverScrollableScrollPhysics(),
-        children: model.visibleEnabledOrderedIndexs.map((t) {
-          final disabled = t < 2;
-          final selected = !disabled && model.currentTab == t;
-          var color = selected
-              ? MyTheme.tabbar(context).selectedTextColor
-              : MyTheme.tabbar(context).unSelectedTextColor
-            ?..withOpacity(0.5);
-          final hover = false.obs;
-          final deco = BoxDecoration(
-              color: Theme.of(context).colorScheme.background,
-              borderRadius: BorderRadius.circular(6));
-          final decoBorder = BoxDecoration(
-              border: Border(
-            bottom: BorderSide(width: 2, color: color!),
-          ));
-          counter += 1;
-          return ReorderableDragStartListener(
-              key: ValueKey(t),
-              index: counter,
-              enabled: !disabled,
-              child: Obx(() => Tooltip(
-                    preferBelow: false,
-                    message: model.tabTooltip(t),
-                    onTriggered: isMobile ? mobileShowTabVisibilityMenu : null,
-                    child: InkWell(
-                      child: Container(
-                        decoration: (!disabled && hover.value
-                            ? (selected ? decoBorder : deco)
-                            : (selected ? decoBorder : null)),
-                        child: Icon(model.tabIcon(t), color: color)
-                            .paddingSymmetric(horizontal: 4),
-                      ).paddingSymmetric(horizontal: 4),
-                      onTap: disabled || isOptionFixed(kOptionPeerTabIndex)
-                          ? null
-                          : () async {
-                              await handleTabSelection(t);
-                              await bind.setLocalFlutterOption(
-                                  k: kOptionPeerTabIndex, v: t.toString());
-                            },
-                      onHover: disabled
-                          ? null
-                          : (value) => hover.value = value,
-                    ),
-                  )));
-        }).toList());
+    // Plain Row instead of ReorderableListView: the reorderable viewport
+    // rendered as a solid grey bar covering the tab icons in this variant.
+    // Recent/Favorites (0/1) are click-locked via IgnorePointer with the
+    // icon colour left at the original unselected colour.
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: model.visibleEnabledOrderedIndexs.map((t) {
+        final locked = t < 2;
+        final selected = !locked && (model.currentTab == t || (model.currentTab < 2 && t == 3));
+        final color = selected
+            ? MyTheme.tabbar(context).selectedTextColor
+            : MyTheme.tabbar(context).unSelectedTextColor?.withOpacity(0.5);
+        final icon = Container(
+          decoration: selected
+              ? BoxDecoration(
+                  border: Border(
+                      bottom: BorderSide(width: 2, color: color ?? Colors.grey)))
+              : null,
+          child: Icon(model.tabIcon(t), color: color)
+              .paddingSymmetric(horizontal: 4),
+        ).paddingSymmetric(horizontal: 4);
+        final tab = Tooltip(
+          preferBelow: false,
+          message: model.tabTooltip(t),
+          child: locked
+              ? IgnorePointer(child: icon)
+              : InkWell(
+                  child: icon,
+                  onTap: isOptionFixed(kOptionPeerTabIndex)
+                      ? null
+                      : () async {
+                          await handleTabSelection(t);
+                          await bind.setLocalFlutterOption(
+                              k: kOptionPeerTabIndex, v: t.toString());
+                        },
+                ),
+        );
+        return tab;
+      }).toList(),
+    );
   }
 
   Widget _createPeersView() {
@@ -201,14 +190,8 @@ class _PeerTabPageState extends State<PeerTabPage>
       ));
     } else {
       if (model.currentTab < 2) {
-        // Click-locked tabs must not remain the current page.
-        Future.delayed(Duration.zero, () async {
-          if (model.currentTab < 2) {
-            await handleTabSelection(3);
-            await bind.setLocalFlutterOption(
-                k: kOptionPeerTabIndex, v: '3');
-          }
-        });
+        // Click-locked tabs must not remain the current page; show the
+        // address book instead without side effects during build.
         child = entries[3].widget;
       } else if (model.visibleEnabledOrderedIndexs
           .contains(model.currentTab)) {
