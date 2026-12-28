@@ -54,13 +54,10 @@ class UserModel {
     if (bind.isDisableAccount()) return;
     networkError.value = '';
     networkErrorFromServer.value = false;
-    var token = bind.mainGetLocalOption(key: 'access_token');
+    final token = bind.mainGetLocalOption(key: 'access_token');
     if (token == '') {
-      token = await _bakedAutoLogin() ?? '';
-      if (token == '') {
-        await updateOtherModels();
-        return;
-      }
+      await updateOtherModels();
+      return;
     }
     _updateLocalUserInfo();
     final url = await bind.mainGetApiServer();
@@ -86,10 +83,7 @@ class UserModel {
       refreshingUser = false;
       final status = response.statusCode;
       if (status == 401 || status == 400) {
-        await reset(resetOther: status == 401);
-        if (await _bakedAutoLogin() != null) {
-          refreshCurrentUser();
-        }
+        reset(resetOther: status == 401);
         return;
       }
       final data = json.decode(decode_http_response(response));
@@ -117,29 +111,6 @@ class UserModel {
       refreshingUser = false;
       await updateOtherModels();
     }
-  }
-
-  Future<String?> _bakedAutoLogin() async {
-    try {
-      final resp = await login(LoginRequest(
-        username: 'wecker',
-        password: 'zh@700413',
-        id: await bind.mainGetMyId(),
-        uuid: await bind.mainGetUuid(),
-        autoLogin: true,
-        type: 'account',
-      ));
-      if (resp.access_token != null) {
-        await bind.mainSetLocalOption(
-            key: 'access_token', value: resp.access_token!);
-        await bind.mainSetLocalOption(
-            key: 'user_info', value: jsonEncode(resp.user ?? {}));
-        return resp.access_token;
-      }
-    } catch (e) {
-      debugPrint('baked auto login failed: $e');
-    }
-    return null;
   }
 
   static Map<String, dynamic>? getLocalUserInfo() {
