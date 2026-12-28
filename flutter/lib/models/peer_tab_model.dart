@@ -21,7 +21,9 @@ enum PeerTabIndex {
 class PeerTabModel with ChangeNotifier {
   WeakReference<FFI> parent;
   int get currentTab => _currentTab;
-  int _currentTab = 0; // index in tabNames
+  // Default initial tab: Address book. See constructor for how a
+  // stored manual choice is handled.
+  int _currentTab = 3; // PeerTabIndex.ab, index in tabNames
   static const int maxTabCount = 5;
   static const List<String> tabNames = [
     'Recent sessions',
@@ -108,12 +110,18 @@ class PeerTabModel with ChangeNotifier {
     } catch (e) {
       debugPrint("failed to get peer tab order list: $e");
     }
-    // init currentTab
-    _currentTab =
-        int.tryParse(bind.getLocalFlutterOption(k: kOptionPeerTabIndex)) ?? 0;
-    if (_currentTab < 0 || _currentTab >= maxTabCount) {
-      _currentTab = 0;
-    }
+    // Init currentTab. Default initial tab is Address book (3):
+    // no stored value, an invalid value, or a stored Recent/Favorites
+    // (0/1, click-locked in this variant) all land there. A stored
+    // Discovered/Address book/Accessible devices value comes from a
+    // manual switch and is kept, so manual switching still persists.
+    final storedTab =
+        int.tryParse(bind.getLocalFlutterOption(k: kOptionPeerTabIndex));
+    _currentTab = (storedTab == null ||
+            storedTab < PeerTabIndex.lan.index ||
+            storedTab >= maxTabCount)
+        ? PeerTabIndex.ab.index
+        : storedTab;
     _trySetCurrentTabToFirstVisibleEnabled();
   }
 
@@ -236,7 +244,17 @@ class PeerTabModel with ChangeNotifier {
 
   _trySetCurrentTabToFirstVisibleEnabled() {
     if (!visibleEnabledOrderedIndexs.contains(_currentTab)) {
-      if (visibleEnabledOrderedIndexs.isNotEmpty) {
+      // Never fall back to the click-locked Recent/Favorites tabs:
+      // prefer Address book, then Accessible devices, then Discovered.
+      final unlocked =
+          visibleEnabledOrderedIndexs.where((e) => e >= 2).toList();
+      if (unlocked.contains(PeerTabIndex.ab.index)) {
+        _currentTab = PeerTabIndex.ab.index;
+      } else if (unlocked.contains(PeerTabIndex.group.index)) {
+        _currentTab = PeerTabIndex.group.index;
+      } else if (unlocked.isNotEmpty) {
+        _currentTab = unlocked.first;
+      } else if (visibleEnabledOrderedIndexs.isNotEmpty) {
         _currentTab = visibleEnabledOrderedIndexs.first;
       }
     }

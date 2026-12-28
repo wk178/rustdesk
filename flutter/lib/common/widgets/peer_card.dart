@@ -22,7 +22,10 @@ typedef PopupMenuEntryBuilder = Future<List<mod_menu.PopupMenuEntry<String>>>
 
 enum PeerUiType { grid, tile, list }
 
-final peerCardUiType = PeerUiType.grid.obs;
+// Default initial view: tile, the middle "Change view" item
+// (Small tiles), shared by Address book and Accessible devices.
+// A stored manual choice overrides this on load.
+final peerCardUiType = PeerUiType.tile.obs;
 
 bool? hideUsernameOnCard;
 

@@ -77,14 +77,17 @@ class _PeerTabPageState extends State<PeerTabPage>
   }
 
   void _loadLocalOptions() {
-    final uiType = bind.getLocalFlutterOption(k: kOptionPeerCardUiType);
-    if (uiType != '') {
-      peerCardUiType.value = int.parse(uiType) == 0
-          ? PeerUiType.grid
-          : int.parse(uiType) == 1
-              ? PeerUiType.tile
-              : PeerUiType.list;
-    }
+    // Default initial view is tile (middle "Change view" item, Small
+    // tiles) for both Address book and Accessible devices, which share
+    // this one view state: no/invalid stored value lands there, while
+    // a stored grid/tile/list from a manual switch is kept.
+    final uiType =
+        int.tryParse(bind.getLocalFlutterOption(k: kOptionPeerCardUiType));
+    peerCardUiType.value = uiType == 0
+        ? PeerUiType.grid
+        : uiType == 2
+            ? PeerUiType.list
+            : PeerUiType.tile;
     hideAbTagsPanel.value =
         bind.mainGetLocalOption(key: kOptionHideAbTagsPanel) == 'Y';
   }
